@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}订单接取{% endblock %}
+<style>
+  .card-header.py-2 {
+    padding-top: 0.25rem !important;
+    padding-bottom: 0.25rem !important;
+  }
+</style>
+{% block content %}
+<div class="card shadow-sm mb-4">
+  <div class="card-header d-flex justify-content-between align-items-center py-2">
+    <h5 class="mb-0">订单接取</h5>
+    <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#importModal">
+      <i class="fas fa-cloud-download-alt me-1"></i> 导入远程订单
+    </button>
+  </div>
+  <div class="card-body">
+    <!-- 表格区域 -->
+  </div>
+</div>
+
+<!-- 模态框（导入远程订单） -->
+<div class="modal fade" id="importModal" tabindex="-1" aria-labelledby="importModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="importModalLabel">导入远程订单</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="关闭"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label for="importStart" class="form-label">开始日期</label>
+          <input type="date" id="importStart" class="form-control" value="2025-05-01" />
+        </div>
+        <div class="mb-3">
+          <label for="importEnd" class="form-label">结束日期</label>
+          <input type="date" id="importEnd" class="form-control" value="2025-06-01" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+        <button class="btn btn-primary" onclick="importOrders()">确定导入</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+  <div class="card-header">
+   <div class="card shadow-sm mb-4">
+  <div class="card-header"><h5 class="mb-0">订单搜索</h5></div>
+  <div class="card-body">
+    <!-- 用 form 包一层，只为方便 FormData 拿值 -->
+    <form id="searchForm" class="row gy-3 justify-content-center align-items-end text-center">
+      <div class="col-auto">
+        <label for="filterId" class="form-label">订单号</label>
+        <input type="text" id="filterId" name="order_id" class="form-control" placeholder="请输入订单号">
+      </div>
+      <div class="col-auto">
+        <label for="filterStart" class="form-label">开始日期</label>
+        <input type="date" id="filterStart" name="start" class="form-control">
+      </div>
+      <div class="col-auto">
+        <label for="filterEnd" class="form-label">截止日期</label>
+        <input type="date" id="filterEnd" name="end" class="form-control">
+      </div>
+      <div class="col-auto">
+        <button type="button" id="btnSearch" class="btn btn-primary">
+          <i class="fas fa-search me-1"></i>搜索
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-hover text-center mb-0">
+      <thead class="table-light">
+        <tr><th>订单号</th><th>创建日期</th><th>状态</th><th>操作</th></tr>
+      </thead>
+      <tbody id="ordersBody">
+        {% for o in orders %}
+        <tr data-order-no="{{ o.id }}" data-date="{{ o.created_at.date().isoformat() }}">
+          <td>{{ o.id }}</td>
+          <td>{{ o.created_at.date().isoformat() }}</td>
+          <td><span class="badge bg-warning text-dark">{{ o.status }}</span></td>
+          <td>
+            <button class="btn btn-sm btn-success take-btn">接取</button>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}
+

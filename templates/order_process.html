@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}订单处理结果{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3 class="mb-0">订单号：{{ order.id }}</h3>
+  {% if order.status == '已接取' %}
+  <form method="POST" action="{{ url_for('archive_order', order_id=order.id) }}">
+    <button type="submit" class="btn btn-outline-success">
+      <i class="fas fa-check-circle me-1"></i> 归档订单
+    </button>
+  </form>
+  {% endif %}
+</div>
+<p>总费用：{{ total_cost }} 元</p>
+
+  <hr>
+  <h4>各车型使用数量</h4>
+  <ul>
+  {% for type, cnt in vehicle_type_counts.items()|sort %}
+    <li>V-{{ "%03d"|format(type|int) }}：{{ cnt }} 辆</li>
+  {% endfor %}
+  </ul>
+
+  <hr>
+  <h4>装载详情</h4>
+  {% if sites %}
+    {% for vid, cats in sites.items() %}
+      <div class="card mb-3">
+        <div class="card-header">
+          <strong>V-{{ "%03d"|format(vid_to_category[vid]) }}(车辆 {{loop.index}})</strong>
+        </div>
+        <div class="card-body">
+          <p>装载盘具型号：</p>
+          {% for cat in cats %}
+            <span class="badge bg-secondary me-1">R-{{ "%03d"|format(cat) }}</span>
+          {% endfor %}
+        </div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <p>暂无装载明细。</p>
+  {% endif %}
+
+  <hr>
+  <h4>装载示意图</h4>
+  <div class="row">
+    {% for svg in image_files %}
+      <div class="col-md-4 mb-3 text-center">
+        <div class="diagram-label">车辆{{ loop.index }}</div>
+        <img src="{{ url_for('static', filename=svg) }}"
+             alt="装载示意图"
+             class="border preview-img"
+             data-bs-toggle="modal"
+             data-bs-target="#imageModal"
+             data-bs-src="{{ url_for('static', filename=svg) }}" />
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal fade" id="imageModal" tabindex="-1" aria-labelledby="imageModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-fullscreen">
+    <!-- 给 modal-content 加上 border-0 和 shadow-none -->
+    <div class="modal-content border-0 shadow-none">
+      <!-- 给 header 也去掉默认的底部边框 -->
+      <div class="modal-header border-0">
+        <h5 class="modal-title" id="imageModalLabel">装载示意图</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="关闭"></button>
+      </div>
+      <!-- body 同样去掉任何容器边框 -->
+      <div class="modal-body text-center border-0" style="overflow:auto;">
+        <img
+          id="modalImage"
+          src=""
+          class="img-fluid border-0 shadow-none"
+          alt="大图预览"
+          style="transition: transform 0.2s ease; transform-origin: center center;"
+        />
+      </div>
+      <!-- （如果有 footer，也同样加上 border-0 shadow-none） -->
+    </div>
+  </div>
+</div>
+
+    <script>
+document.addEventListener('DOMContentLoaded', function() {
+  var imageModal = document.getElementById('imageModal');
+  var modalImage = document.getElementById('modalImage');
+
+  imageModal.addEventListener('show.bs.modal', function (event) {
+    // 获取触发图片的地址，直接展示原图
+    var src = event.relatedTarget.getAttribute('data-bs-src');
+    modalImage.src = src;
+  });
+
+  imageModal.addEventListener('hidden.bs.modal', function () {
+    // 隐藏时清空，释放内存
+    modalImage.src = '';
+  });
+
+});
+</script>
+{% endblock %}
+
+
+
+
+
+

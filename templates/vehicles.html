@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}车辆设置{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h5 class=" mb-0">车辆设置</h5>
+    <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#vehicleModal">
+      <i class="fas fa-plus me-1"></i> 添加车辆
+    </button>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-striped table-hover mb-0 text-center">
+        <thead class="table-light">
+          <tr>
+            <th>型号</th><th>长度(m)</th><th>宽度(m)</th><th>高度(m)</th><th>费用(元)</th><th>操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for v in vehicles %}
+          <tr>
+            <td>{{ v.model }}</td>
+            <td>{{ v.length|round(2) }}</td>
+            <td>{{ v.width|round(2) }}</td>
+            <td>{{ v.height|round(2) }}</td>
+            <td>{{ v.cost|round(2) }}</td>
+            <td>
+              <button class="btn btn-sm btn-info me-1"
+                      data-bs-toggle="modal" data-bs-target="#vehicleModal"
+                      data-id="{{ v.id }}"
+                      data-model="{{ v.model }}"
+                      data-length="{{ v.length }}"
+                      data-width="{{ v.width }}"
+                      data-height="{{ v.height }}"
+                      data-cost="{{ v.cost }}">
+                编辑
+              </button>
+              <form method="post" action="{{ url_for('delete_vehicle', vehicle_id=v.id) }}" style="display:inline">
+                <button class="btn btn-sm btn-danger">删除</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- 添加/编辑 弹窗 -->
+<div class="modal fade" id="vehicleModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <form id="vehicleForm" method="post">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">添加车辆</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="inputModel" class="form-label">型号</label>
+            <input type="text" name="model" id="inputModel" class="form-control" required>
+          </div>
+          <div class="mb-3">
+            <label for="inputLength" class="form-label">长度(m)</label>
+            <input type="number" name="length" id="inputLength" class="form-control" step="any" required>
+          </div>
+          <div class="mb-3">
+            <label for="inputWidth" class="form-label">宽度(m)</label>
+            <input type="number" name="width" id="inputWidth" class="form-control" step="any" required>
+          </div>
+          <div class="mb-3">
+            <label for="inputHeight" class="form-label">高度(m)</label>
+            <input type="number" name="height" id="inputHeight" class="form-control" step="any" required>
+          </div>
+          <div class="mb-3">
+            <label for="inputCost" class="form-label">费用(元)</label>
+            <input type="number" name="cost" id="inputCost" class="form-control" step="any" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+          <button type="submit" class="btn btn-primary">保存</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  const vehicleModal = document.getElementById('vehicleModal');
+  vehicleModal.addEventListener('show.bs.modal', function (e) {
+    const btn = e.relatedTarget;
+    const form = document.getElementById('vehicleForm');
+    const title = vehicleModal.querySelector('.modal-title');
+
+    if (btn.dataset.id) {
+      title.textContent = '编辑车辆';
+      form.action = '/vehicles/edit/' + btn.dataset.id;
+      form.elements['model'].value = btn.dataset.model;
+      form.elements['length'].value = btn.dataset.length;
+      form.elements['width'].value  = btn.dataset.width;
+      form.elements['height'].value = btn.dataset.height;
+      form.elements['cost'].value   = btn.dataset.cost;
+    } else {
+      title.textContent = '添加车辆';
+      form.action = '/vehicles/add';
+      form.reset();
+    }
+  });
+</script>
+{% endblock %}

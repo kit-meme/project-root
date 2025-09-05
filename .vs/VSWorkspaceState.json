@@ -1,0 +1,15 @@
+{
+  "ExpandedNodes": [
+    "",
+    "\\.idea",
+    "\\.idea\\inspectionProfiles",
+    "\\algorithm",
+    "\\algorithm\\__pycache__",
+    "\\static",
+    "\\static\\css",
+    "\\static\\result",
+    "\\templates",
+    "\\__pycache__"
+  ],
+  "PreviewInSolutionExplorer": false
+}

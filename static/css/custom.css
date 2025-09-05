@@ -1,0 +1,78 @@
+/* 1. Sidebar 宽度与折叠 */
+.sidebar {
+  width: 240px;
+  border-right: 1px solid #dee2e6;
+  transition: width .3s;
+}
+.sidebar.collapsed {
+  width: 0;
+}
+
+
+/* —— 整体侧边栏字体稍微调大 —— */
+#sidebarRoot #sidebarMenu .nav-link {
+  font-size: 0.9rem !important;   /* ≈17.6px, 你也可以用 18px、1.2rem 等 */
+}
+
+/* —— 子菜单稍微比父菜单小一点（可选） —— */
+#sidebarRoot #sidebarMenu .collapse .nav-link {
+  font-size: 0.9rem !important;     /* ≈16px */
+}
+
+/* —— 图标大小也一起调（可选） —— */
+#sidebarRoot #sidebarMenu .nav-link i {
+  font-size: 1.0rem !important;  /* ≈20px */
+}
+
+
+#sidebarRoot #sidebarMenu .nav-link {
+  color: #000 !important;
+}
+
+/* 3. 右侧内容区背景 */
+.custom-content {
+  min-height: 100vh;
+  padding: 1rem;
+  background-color: #f8f9fa;
+}
+
+/* 子菜单被激活（.active）时，文字变蓝、无背景 */
+#sidebarRoot #sidebarMenu .collapse .nav-link.active {
+  color: #0d6efd !important;
+  background-color: transparent !important;
+}
+
+/* —— 3. 去掉 active 子链接默认的内边距背景 —— */
+#sidebarRoot .nav-item .collapse .nav-link.active {
+  box-shadow: none !important;
+}
+
+
+/* —— 1. 让所有一级菜单（直接在 sidebar-menu 下的 nav-item）在 active 时，背景变蓝、文字白色 —— */
+#sidebarRoot #sidebarMenu > ul.nav.flex-column > li.nav-item > a.nav-link.active {
+  background-color: #0d6efd !important;
+  color: #fff !important;
+}
+
+
+
+/* 箭头平滑翻转 */
+.rotate-icon {
+  transition: transform 0.3s ease;
+}
+
+/* 当父菜单展开或 aria-expanded=true 时，箭头向上 */
+.has-treeview.menu-open > .nav-link .rotate-icon,
+.has-treeview > .nav-link[aria-expanded="true"] .rotate-icon {
+  transform: rotate(90deg);
+}
+
+/* 固定预览尺寸并居中 */
+.preview-img {
+  width: 400px;      /* 根据你页面布局改成想要的值 */
+  height: 250px;     /* 同上 */
+  object-fit: contain;
+  display: block;
+  margin: 0 auto;
+  cursor: pointer;
+}

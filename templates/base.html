@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"/>
+  <title>{% block title %}电缆盘具装车系统{% endblock %}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+
+ <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap.min.css') }}"/>
+  <!-- 主体样式 -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}"/>
+  <!-- 图标库 -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/all.min.css') }}"/>
+  <!-- 自定义覆盖 -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/custom.css') }}"/>
+
+  <!-- 让 modal-body 在超高时可滚动 -->
+  <style>
+    .modal-dialog-scrollable .modal-body {
+      max-height: calc(100vh - 200px);
+      overflow-y: auto;
+    }
+  </style>
+</head>
+<body>
+  <!-- 顶部导航 -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+  <div class="container-fluid px-3">
+    <a class="navbar-brand" href="{{ url_for('welcome') }}">电缆盘具装车系统</a>
+    <div class="ms-auto">
+      <!-- 改成弹出 Modal -->
+      <a class="nav-link text-white"
+         href="#"
+         role="button"
+         data-bs-toggle="modal"
+         data-bs-target="#userModal">
+        <i class="far fa-user-circle fa-lg"></i>
+      </a>
+    </div>
+  </div>
+</nav>
+
+  <div class="d-flex">
+    <!-- 侧边栏 -->
+    <aside class="sidebar bg-white" id="sidebarRoot">
+  <nav id="sidebarMenu" class="ps-2">
+    <ul class="nav flex-column">
+
+      <!-- 参数设置 -->
+      <li class="nav-item has-treeview {% if active in ['cables','vehicles'] %}menu-open{% endif %}">
+        <a class="nav-link d-flex align-items-center {% if active in ['cables','vehicles'] %}active{% endif %}"
+           href="#"
+           data-bs-toggle="collapse"
+           data-bs-target="#paramMenu"
+           aria-controls="paramMenu"
+           aria-expanded="{% if active in ['cables','vehicles'] %}true{% else %}false{% endif %}">
+          <i class="fas fa-cog me-2"></i>
+          <span>参数设置</span>
+          <i class="fas fa-chevron-right ms-auto rotate-icon"></i>
+        </a>
+        <div class="collapse {% if active in ['cables','vehicles'] %}show{% endif %}"
+             id="paramMenu"
+             data-bs-parent="#sidebarMenu">
+          <ul class="nav flex-column ps-3">
+            <li class="nav-item">
+              <a class="nav-link {% if active=='cables' %}active{% endif %}"
+                 href="{{ url_for('cables') }}">
+                <i class="fas fa-box me-1"></i>盘具设置
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link {% if active=='vehicles' %}active{% endif %}"
+                 href="{{ url_for('vehicles') }}">
+                <i class="fas fa-truck me-1"></i>车辆设置
+              </a>
+            </li>
+          </ul>
+        </div>
+      </li>
+
+      <!-- 订单信息 -->
+      <li class="nav-item has-treeview mt-2 {% if active in ['orders','process'] %}menu-open{% endif %}">
+        <a class="nav-link d-flex align-items-center {% if active in ['orders','process'] %}active{% endif %}"
+           href="#"
+           data-bs-toggle="collapse"
+           data-bs-target="#orderMenu"
+           aria-controls="orderMenu"
+           aria-expanded="{% if active in ['orders','process'] %}true{% else %}false{% endif %}">
+          <i class="fas fa-receipt me-2"></i>
+          <span>订单信息</span>
+          <i class="fas fa-chevron-right ms-auto rotate-icon"></i>
+        </a>
+        <div class="collapse {% if active in ['orders','process'] %}show{% endif %}"
+             id="orderMenu"
+             data-bs-parent="#sidebarMenu">
+          <ul class="nav flex-column ps-3">
+            <li class="nav-item">
+              <a class="nav-link {% if active=='orders' %}active{% endif %}"
+                 href="{{ url_for('orders') }}">
+                <i class="fas fa-cart-plus me-1"></i>订单接取
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link {% if active=='process' %}active{% endif %}"
+                 href="{{ url_for('process_list') }}">
+                <i class="fas fa-cubes me-1"></i>订单处理
+              </a>
+            </li>
+          </ul>
+        </div>
+      </li>
+
+      <!-- 历史订单（无子菜单） -->
+      <li class="nav-item mt-2">
+        <a class="nav-link d-flex align-items-center {% if active=='history' %}active{% endif %}"
+           href="{{ url_for('history') }}">
+          <i class="fas fa-history me-2"></i>
+          <span>历史订单</span>
+        </a>
+      </li>
+
+    </ul>
+  </nav>
+</aside>
+
+
+    <!-- 主内容区 -->
+    <main class="flex-grow-1 bg-light custom-content">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="container mt-3">
+            {% for category, msg in messages %}
+              <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                {{ msg }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+<!-- 用户操作 Modal -->
+<div class="modal fade" id="userModal" tabindex="-1" aria-labelledby="userModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header border-0">
+        <h5 class="modal-title" id="userModalLabel">用户中心</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="关闭"></button>
+      </div>
+      <div class="modal-body text-center">
+        {% if session.get('user_id') %}
+          <!-- 已登录，显示登出按钮 -->
+          <p>你好，{{ session.get('username', '用户') }}！</p>
+          <a href="{{ url_for('logout') }}" class="btn btn-danger w-100">登出</a>
+        {% else %}
+          <!-- 未登录，显示登录/注册链接 -->
+          <a href="{{ url_for('login') }}" class="btn btn-primary w-100 mb-2">登录</a>
+          <a href="{{ url_for('register') }}" class="btn btn-secondary w-100">注册</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+  <!-- 脚本 -->
+  <script src="{{ url_for('static', filename='js/bootstrap.bundle.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/sidebar.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/import_orders.js') }}"></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
